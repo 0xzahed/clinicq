@@ -1,29 +1,58 @@
-# ClinicQ — token queue, zero chaos
+# ClinicQ
 
-Clinic queue dashboard: doctors, auto-serial tokens, live now-serving
-display and visit statuses. Built to demo to real clinics.
+A token queue dashboard for clinics. Reception adds a patient, the patient gets the next serial for that doctor, and the screen shows who is being served now.
 
-## Run it
+## Features
+
+- Doctors with specialty, room and fee
+- Automatic serial per doctor per day. A cancelled serial is never given to someone else
+- Live queue with now-serving, waiting, serving and done counts, refreshed every 15 seconds
+- Visit statuses: waiting, serving, done and cancelled
+
+## Getting started
+
+You need Node.js 20.9 or newer.
 
 ```bash
+git clone https://github.com/0xzahed/clinicq.git
+cd clinicq
 npm install
-cp .env.example .env   # optional — MongoDB persistence
-npm run dev            # http://localhost:3000
+npm run dev
 ```
 
-Without `MONGODB_URI` data lives in `.data/` (gitignored file store).
+Open http://localhost:3000 and use the demo data button to fill the dashboard.
 
-## Features (built feature-by-feature)
+## Configuration
 
-- **F1/F2** — doctors + token-queue visits engine (serial per doctor per day, never reused)
-- **F3** — live queue API: now-serving + waiting/serving/done counts (dashboard auto-refreshes every 15s)
-- **F4** — dashboard UI + one-click demo seed
-- **F5** — verified build + live tests (serials, serve flow)
+Everything is optional. To change a setting, create a `.env.local` file in the project root:
 
-## Notes
+```bash
+MONGODB_URI=mongodb://localhost:27017/clinicq
+```
 
-- `cacheComponents: false` + `dynamic = "force-dynamic"` so the queue is always live.
+Without `MONGODB_URI` the app saves to a local file in `.data/`, which is git-ignored.
 
-## Stack
+## API
 
-Next.js 16 · React 19 · TypeScript · Tailwind v4 · Mongoose (optional)
+| Route | Methods | Purpose |
+|---|---|---|
+| `/api/doctors` | GET, POST, DELETE | List, add and remove doctors |
+| `/api/visits` | GET, POST, PATCH, DELETE | Manage visits and their status |
+| `/api/queue` | GET | Queue for a day, with optional `date` and `doctorId` |
+| `/api/seed` | POST | Add demo data |
+
+## Project structure
+
+```text
+app/       dashboard page and API routes
+lib/       business rules, storage and database connection
+models/    Mongoose schemas
+```
+
+## Good to know
+
+- There is no login yet. Add authentication before putting real customer data in it or hosting it publicly.
+
+## Built with
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Mongoose.
